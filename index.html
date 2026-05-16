@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سامانه ثبت‌نام کوراش | هیات استانی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #C8102E;
+  --red-dark: #9B0C23;
+  --red-light: #E8304A;
+  --gold: #F5C040;
+  --dark: #0D0D0D;
+  --dark2: #1A1A1A;
+  --dark3: #242424;
+  --dark4: #2E2E2E;
+  --gray: #888;
+  --gray-light: #BBB;
+  --white: #F5F5F5;
+  --border: rgba(255,255,255,0.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Vazirmatn',sans-serif; background:var(--dark); color:var(--white); min-height:100vh; overflow-x:hidden; }
+
+.bg-pattern {
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(200,16,46,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 90%, rgba(21,101,192,0.08) 0%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent, transparent 60px, rgba(255,255,255,0.01) 60px, rgba(255,255,255,0.01) 61px);
+}
+
+header {
+  position:relative; z-index:10;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 36px;
+  background:rgba(13,13,13,0.97);
+  border-bottom:1px solid rgba(200,16,46,0.25);
+  backdrop-filter:blur(20px);
+}
+.logo-area { display:flex; align-items:center; gap:14px; }
+.logo-text h1 { font-size:17px; font-weight:800; }
+.logo-text p { font-size:11px; color:var(--gray); margin-top:2px; }
+.header-nav { display:flex; gap:8px; }
+.nav-btn {
+  padding:9px 20px; border-radius:8px; border:none; cursor:pointer;
+  font-family:'Vazirmatn',sans-serif; font-size:13px; font-weight:700; transition:all 0.2s;
+}
+.nav-btn.active { background:var(--red); color:#fff; box-shadow:0 4px 15px rgba(200,16,46,0.4); }
+.nav-btn.outline { background:transparent; color:var(--gray-light); border:1px solid var(--border); }
+.nav-btn.outline:hover { background:rgba(255,255,255,0.05); color:#fff; }
+
+/* Firebase config banner */
+.config-banner {
+  position:relative; z-index:10;
+  background:rgba(245,192,64,0.1); border-bottom:1px solid rgba(245,192,64,0.3);
+  padding:10px 36px; display:flex; align-items:center; gap:10px; font-size:12px; color:var(--gold);
+}
+.config-banner.hidden { display:none; }
+.config-banner strong { font-weight:800; }
+.config-setup-btn {
+  margin-right:auto; background:rgba(245,192,64,0.2); border:1px solid rgba(245,192,64,0.4);
+  color:var(--gold); padding:5px 14px; border-radius:7px; cursor:pointer;
+  font-family:'Vazirmatn',sans-serif; font-size:12px; font-weight:700;
+}
+
+/* Connection status */
+.db-status {
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; padding:4px 10px; border-radius:20px;
+}
+.db-status.online { background:rgba(34,197,94,0.12); color:#22C55E; border:1px solid rgba(34,197,94,0.3); }
+.db-status.offline { background:rgba(255,165,0,0.12); color:#FFA500; border:1px solid rgba(255,165,0,0.3); }
+.db-status .dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+.view { display:none; position:relative; z-index:5; }
+.view.active { display:block; }
+
+.reg-hero { text-align:center; padding:50px 20px 30px; }
+.reg-hero .badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(200,16,46,0.12); border:1px solid rgba(200,16,46,0.3);
+  color:#E8304A; padding:5px 16px; border-radius:30px; font-size:12px; font-weight:700; margin-bottom:16px;
+}
+.reg-hero h2 {
+  font-size:34px; font-weight:800; margin-bottom:10px;
+  background:linear-gradient(135deg,#fff 0%,#aaa 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.reg-hero p { color:var(--gray); font-size:15px; }
+
+.form-card { max-width:760px; margin:0 auto 60px; padding:0 20px; }
+
+.form-section {
+  background:var(--dark2); border:1px solid var(--border);
+  border-radius:14px; padding:24px; margin-bottom:16px;
+  position:relative; overflow:hidden;
+}
+.form-section::before {
+  content:''; position:absolute; top:0; right:0; width:3px; height:100%;
+  background:linear-gradient(to bottom, var(--red), transparent);
+}
+.section-title {
+  font-size:14px; font-weight:700; color:var(--gold);
+  margin-bottom:18px; display:flex; align-items:center; gap:8px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-grid.triple { grid-template-columns:1fr 1fr 1fr; }
+.form-grid.full { grid-template-columns:1fr; }
+.field { display:flex; flex-direction:column; gap:5px; }
+.field.span2 { grid-column:span 2; }
+label { font-size:12px; font-weight:600; color:var(--gray-light); }
+label .req { color:var(--red-light); margin-right:3px; }
+
+input, select, textarea {
+  background:var(--dark3); border:1px solid var(--border);
+  border-radius:9px; padding:11px 13px; color:var(--white);
+  font-family:'Vazirmatn',sans-serif; font-size:13px; transition:all 0.2s;
+  width:100%; outline:none; -webkit-appearance:none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color:var(--red); background:var(--dark4);
+  box-shadow:0 0 0 3px rgba(200,16,46,0.12);
+}
+input::placeholder, textarea::placeholder { color:#555; }
+select option { background:var(--dark3); }
+textarea { resize:vertical; min-height:75px; }
+
+.belt-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:8px; }
+.belt-option input { display:none; }
+.belt-label {
+  display:flex; flex-direction:column; align-items:center; gap:5px;
+  padding:9px 5px; border:2px solid var(--border); border-radius:9px; cursor:pointer; transition:all 0.2s;
+}
+.belt-bar { width:32px; height:9px; border-radius:3px; }
+.belt-label span { font-size:10px; color:var(--gray); font-weight:700; }
+.belt-option input:checked + .belt-label { border-color:var(--red); background:rgba(200,16,46,0.1); }
+.belt-option input:checked + .belt-label span { color:#fff; }
+
+.photo-upload {
+  display:flex; align-items:center; gap:14px; padding:14px;
+  border:2px dashed var(--border); border-radius:11px; cursor:pointer; transition:all 0.2s;
+}
+.photo-upload:hover { border-color:var(--red); background:rgba(200,16,46,0.04); }
+.photo-preview {
+  width:64px; height:82px; background:var(--dark3); border-radius:7px;
+  display:flex; align-items:center; justify-content:center; font-size:26px; overflow:hidden; flex-shrink:0;
+}
+.photo-preview img { width:100%; height:100%; object-fit:cover; }
+.photo-info h4 { font-size:13px; font-weight:700; margin-bottom:3px; }
+.photo-info p { font-size:11px; color:var(--gray); }
+#photoInput { display:none; }
+
+.submit-section {
+  background:linear-gradient(135deg,rgba(200,16,46,0.1),rgba(200,16,46,0.04));
+  border:1px solid rgba(200,16,46,0.2); border-radius:14px; padding:24px; text-align:center;
+}
+.submit-btn {
+  background:linear-gradient(135deg,var(--red),var(--red-dark));
+  color:#fff; border:none; padding:15px 44px; border-radius:11px;
+  font-family:'Vazirmatn',sans-serif; font-size:16px; font-weight:800; cursor:pointer;
+  transition:all 0.3s; box-shadow:0 8px 28px rgba(200,16,46,0.35);
+}
+.submit-btn:hover { transform:translateY(-2px); box-shadow:0 12px 38px rgba(200,16,46,0.5); }
+.submit-btn:active { transform:translateY(0); }
+.submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+.submit-note { font-size:11px; color:var(--gray); margin-top:10px; }
+
+.admin-header { padding:30px 30px 16px; }
+.admin-header h2 { font-size:22px; font-weight:800; }
+.admin-header p { color:var(--gray); margin-top:4px; font-size:13px; }
+
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:0 30px 22px; }
+.stat-card {
+  background:var(--dark2); border:1px solid var(--border); border-radius:12px;
+  padding:18px; position:relative; overflow:hidden; transition:transform 0.2s;
+}
+.stat-card:hover { transform:translateY(-2px); }
+.stat-card::after {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--red),transparent);
+}
+.stat-value { font-size:30px; font-weight:800; line-height:1; margin-bottom:6px; }
+.stat-label { font-size:12px; color:var(--gray); font-weight:500; }
+.stat-icon { position:absolute; top:16px; left:16px; font-size:24px; opacity:0.2; }
+
+.table-controls { padding:0 30px 14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.search-box { flex:1; min-width:180px; position:relative; }
+.search-box input { padding-right:38px; background:var(--dark2); }
+.search-icon { position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--gray); pointer-events:none; font-size:15px; }
+.filter-select { width:auto; min-width:130px; background:var(--dark2); }
+.export-btn {
+  background:rgba(245,192,64,0.12); color:var(--gold);
+  border:1px solid rgba(245,192,64,0.3); padding:10px 18px;
+  border-radius:9px; font-family:'Vazirmatn',sans-serif;
+  font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; white-space:nowrap;
+}
+.export-btn:hover { background:rgba(245,192,64,0.22); }
+
+.table-wrap { padding:0 30px 40px; overflow-x:auto; }
+table { width:100%; border-collapse:collapse; background:var(--dark2); border-radius:12px; overflow:hidden; border:1px solid var(--border); }
+thead { background:linear-gradient(135deg,rgba(200,16,46,0.14),rgba(200,16,46,0.04)); border-bottom:1px solid rgba(200,16,46,0.2); }
+th { padding:12px 14px; text-align:right; font-size:12px; font-weight:700; color:var(--gray-light); white-space:nowrap; }
+td { padding:11px 14px; font-size:13px; border-bottom:1px solid var(--border); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:rgba(255,255,255,0.02); }
+
+.athlete-name { font-weight:700; display:flex; align-items:center; gap:9px; }
+.avatar {
+  width:32px; height:32px; border-radius:7px;
+  background:linear-gradient(135deg,var(--red-dark),var(--dark3));
+  display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+}
+
+.status-badge { padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; }
+.status-pending { background:rgba(255,165,0,0.12); color:#FFA500; border:1px solid rgba(255,165,0,0.3); }
+.status-confirmed { background:rgba(34,197,94,0.12); color:#22C55E; border:1px solid rgba(34,197,94,0.3); }
+.status-rejected { background:rgba(200,16,46,0.12); color:var(--red-light); border:1px solid rgba(200,16,46,0.3); }
+
+.action-btns { display:flex; gap:5px; }
+.action-btn {
+  width:30px; height:30px; border-radius:7px; border:none; cursor:pointer;
+  font-size:13px; transition:all 0.2s; display:flex; align-items:center; justify-content:center;
+}
+.btn-confirm { background:rgba(34,197,94,0.12); } .btn-confirm:hover { background:rgba(34,197,94,0.28); }
+.btn-reject { background:rgba(200,16,46,0.12); } .btn-reject:hover { background:rgba(200,16,46,0.28); }
+.btn-view { background:rgba(99,102,241,0.12); } .btn-view:hover { background:rgba(99,102,241,0.28); }
+.btn-delete { background:rgba(200,16,46,0.08); } .btn-delete:hover { background:rgba(200,16,46,0.25); }
+
+.modal-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.75); z-index:100;
+  align-items:center; justify-content:center; backdrop-filter:blur(5px);
+}
+.modal-overlay.open { display:flex; }
+.modal {
+  background:var(--dark2); border:1px solid var(--border);
+  border-radius:18px; padding:32px; max-width:480px; width:90%;
+  position:relative; animation:slideUp 0.28s ease; max-height:85vh; overflow-y:auto;
+}
+@keyframes slideUp { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-close {
+  position:absolute; top:14px; left:14px; width:30px; height:30px;
+  border-radius:7px; background:rgba(255,255,255,0.05); border:1px solid var(--border);
+  color:var(--gray); cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+}
+.modal-close:hover { background:var(--dark4); color:#fff; }
+.modal h3 { font-size:18px; font-weight:800; margin-bottom:18px; }
+.detail-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px; }
+.detail-row:last-child { border-bottom:none; }
+.detail-row .key { color:var(--gray); }
+.detail-row .val { font-weight:700; }
+
+.login-modal { max-width:340px !important; text-align:center; }
+.login-modal h3 { font-size:20px; margin-bottom:6px; }
+.login-modal .sub { color:var(--gray); font-size:12px; margin-bottom:22px; }
+.login-error { color:#E8304A; font-size:12px; margin-bottom:10px; display:none; }
+
+/* Firebase Config Modal */
+.config-modal { max-width:560px !important; }
+.config-modal h3 { font-size:18px; margin-bottom:6px; }
+.config-modal .sub { color:var(--gray); font-size:12px; margin-bottom:20px; }
+.config-step {
+  background:var(--dark3); border-radius:10px; padding:14px 16px;
+  margin-bottom:10px; font-size:12px; color:var(--gray-light); line-height:1.7;
+}
+.config-step strong { color:var(--white); font-weight:700; }
+.config-step a { color:#60A5FA; }
+.config-input-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:14px; }
+.config-input-grid .field label { color:var(--gray-light); }
+
+.success-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.82); z-index:200;
+  align-items:center; justify-content:center; backdrop-filter:blur(8px);
+}
+.success-overlay.open { display:flex; }
+.success-card {
+  background:var(--dark2); border:1px solid rgba(34,197,94,0.3);
+  border-radius:22px; padding:46px 36px; text-align:center; max-width:380px;
+  animation:popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { from{transform:scale(0.75);opacity:0} to{transform:scale(1);opacity:1} }
+.success-icon { font-size:60px; margin-bottom:18px; }
+.success-card h3 { font-size:22px; font-weight:800; margin-bottom:8px; color:#22C55E; }
+.success-card p { color:var(--gray); margin-bottom:6px; font-size:14px; }
+.tracking-code {
+  background:var(--dark3); border:1px solid rgba(34,197,94,0.2);
+  border-radius:9px; padding:11px 18px; font-size:20px; font-weight:800;
+  color:#22C55E; letter-spacing:3px; margin:14px 0;
+}
+.close-success {
+  background:#22C55E; color:#fff; border:none; padding:11px 30px;
+  border-radius:9px; font-family:'Vazirmatn',sans-serif; font-size:14px; font-weight:800; cursor:pointer; margin-top:8px;
+}
+
+/* Loading spinner */
+.spinner {
+  display:inline-block; width:16px; height:16px;
+  border:2px solid rgba(255,255,255,0.3); border-top-color:#fff;
+  border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-left:6px;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:var(--dark2); }
+::-webkit-scrollbar-thumb { background:var(--dark4); border-radius:3px; }
+
+@media(max-width:768px) {
+  header { padding:12px 16px; }
+  .logo-text h1 { font-size:14px; }
+  .form-grid { grid-template-columns:1fr; }
+  .form-grid.triple { grid-template-columns:1fr 1fr; }
+  .field.span2 { grid-column:span 1; }
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .admin-header,.table-controls { padding-left:16px; padding-right:16px; }
+  .table-wrap { padding:0 16px 40px; }
+  .config-banner { padding:10px 16px; flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+
+<header>
+  <div class="logo-area">
+    <svg width="70" height="54" viewBox="0 0 70 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="13" cy="10" r="7" fill="#FDBCB4"/>
+      <rect x="5" y="19" width="17" height="22" rx="4" fill="#2E7D32"/>
+      <rect x="5" y="28" width="17" height="5" rx="1.5" fill="#C8102E"/>
+      <rect x="22" y="24" width="11" height="5" rx="2.5" fill="#2E7D32"/>
+      <rect x="0" y="22" width="6" height="5" rx="2.5" fill="#2E7D32"/>
+      <rect x="6" y="41" width="6" height="11" rx="3" fill="#1B5E20"/>
+      <rect x="14" y="41" width="6" height="11" rx="3" fill="#1B5E20"/>
+      <circle cx="57" cy="10" r="7" fill="#FDBCB4"/>
+      <rect x="48" y="19" width="17" height="22" rx="4" fill="#1565C0"/>
+      <rect x="48" y="28" width="17" height="5" rx="1.5" fill="#C8102E"/>
+      <rect x="37" y="24" width="11" height="5" rx="2.5" fill="#1565C0"/>
+      <rect x="64" y="22" width="6" height="5" rx="2.5" fill="#1565C0"/>
+      <rect x="49" y="41" width="6" height="11" rx="3" fill="#0D47A1"/>
+      <rect x="57" y="41" width="6" height="11" rx="3" fill="#0D47A1"/>
+      <ellipse cx="35" cy="26" rx="5" ry="4" fill="#8B5E3C" opacity="0.55"/>
+    </svg>
+    <div class="logo-text">
+      <h1>هیات کوراش استان</h1>
+      <p>سامانه ثبت‌نام و مدیریت ورزشکاران</p>
+    </div>
+  </div>
+  <div class="header-nav">
+    <span id="dbStatusBadge" class="db-status offline"><span class="dot"></span> حالت آفلاین</span>
+    <button class="nav-btn active" id="btnReg" onclick="showView('reg')">ثبت‌نام ورزشکار</button>
+    <button class="nav-btn outline" id="btnAdmin" onclick="openLoginModal()">پنل مدیریت 🔒</button>
+  </div>
+</header>
+
+<!-- Firebase Config Banner -->
+<div class="config-banner" id="configBanner">
+  <span>⚠️</span>
+  <span>Firebase هنوز تنظیم نشده — داده‌ها فقط روی این مرورگر ذخیره میشن.</span>
+  <button class="config-setup-btn" onclick="openConfigModal()">🔧 تنظیم Firebase</button>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal login-modal">
+    <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    <div style="font-size:42px;margin-bottom:12px;">🔐</div>
+    <h3>ورود به پنل مدیریت</h3>
+    <p class="sub">رمز عبور مدیر را وارد کنید</p>
+    <div class="field" style="text-align:right;margin-bottom:14px;">
+      <label>رمز عبور</label>
+      <input type="password" id="adminPassInput" placeholder="رمز عبور را وارد کنید" onkeydown="if(event.key==='Enter') doLogin()">
+    </div>
+    <div class="login-error" id="loginErr">❌ رمز عبور اشتباه است</div>
+    <button class="submit-btn" style="width:100%;padding:13px;font-size:15px;" onclick="doLogin()">ورود</button>
+  </div>
+</div>
+
+<!-- Firebase Config Modal -->
+<div class="modal-overlay" id="configModal" onclick="if(event.target===this)closeConfigModal()">
+  <div class="modal config-modal">
+    <button class="modal-close" onclick="closeConfigModal()">✕</button>
+    <h3>🔥 تنظیم Firebase</h3>
+    <p class="sub">برای ذخیره داده‌ها روی اینترنت، اطلاعات Firebase پروژه خود را وارد کنید</p>
+
+    <div class="config-step">
+      <strong>مرحله ۱:</strong> به <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> بروید و یک پروژه جدید بسازید
+    </div>
+    <div class="config-step">
+      <strong>مرحله ۲:</strong> در پروژه، به <strong>Project Settings ← General</strong> بروید و یک Web App اضافه کنید
+    </div>
+    <div class="config-step">
+      <strong>مرحله ۳:</strong> به <strong>Firestore Database</strong> بروید، دیتابیس بسازید و Rules را روی <strong>test mode</strong> بگذارید
+    </div>
+    <div class="config-step">
+      <strong>مرحله ۴:</strong> اطلاعات زیر را از firebaseConfig کپی کرده اینجا وارد کنید:
+    </div>
+
+    <div class="config-input-grid">
+      <div class="field"><label>API Key</label><input type="text" id="cfg-apiKey" placeholder="AIzaSy..."></div>
+      <div class="field"><label>Auth Domain</label><input type="text" id="cfg-authDomain" placeholder="your-app.firebaseapp.com"></div>
+      <div class="field"><label>Project ID</label><input type="text" id="cfg-projectId" placeholder="your-project-id"></div>
+      <div class="field"><label>Storage Bucket</label><input type="text" id="cfg-storageBucket" placeholder="your-app.appspot.com"></div>
+      <div class="field"><label>Messaging Sender ID</label><input type="text" id="cfg-messagingSenderId" placeholder="123456789"></div>
+      <div class="field"><label>App ID</label><input type="text" id="cfg-appId" placeholder="1:123:web:abc..."></div>
+    </div>
+
+    <button class="submit-btn" style="width:100%;padding:13px;font-size:15px;" onclick="saveFirebaseConfig()">💾 ذخیره و اتصال</button>
+    <p style="text-align:center;font-size:11px;color:var(--gray);margin-top:10px;">اطلاعات Firebase روی همین مرورگر ذخیره میشه</p>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeDetailModal()">✕</button>
+    <h3>🤼 مشخصات ورزشکار</h3>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- Success Overlay -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <h3>ثبت‌نام موفق!</h3>
+    <p>اطلاعات شما با موفقیت ثبت شد</p>
+    <p style="font-size:12px;">کد پیگیری:</p>
+    <div class="tracking-code" id="trackingCode"></div>
+    <p style="font-size:11px;color:#555;">این کد را نزد خود نگه دارید</p>
+    <button class="close-success" onclick="closeSuccess()">متوجه شدم</button>
+  </div>
+</div>
+
+<!-- Registration View -->
+<div class="view active" id="view-reg">
+  <div class="reg-hero">
+    <div class="badge">📋 دوره ثبت‌نام ۱۴۰۳-۱۴۰۴</div>
+    <h2>ثبت‌نام ورزشکار کوراش</h2>
+    <p>فیلدهای ستاره‌دار الزامی هستند — اطلاعات را با دقت وارد کنید</p>
+  </div>
+
+  <div class="form-card">
+    <div class="form-section">
+      <div class="section-title">👤 اطلاعات شخصی</div>
+      <div class="form-grid">
+        <div class="field"><label>نام <span class="req">*</span></label><input type="text" id="fname" placeholder="مثال: علی"></div>
+        <div class="field"><label>نام خانوادگی <span class="req">*</span></label><input type="text" id="lname" placeholder="مثال: محمدی"></div>
+        <div class="field"><label>کد ملی <span class="req">*</span></label><input type="text" id="natid" placeholder="۱۰ رقم" maxlength="10" inputmode="numeric" pattern="\d*"></div>
+        <div class="field"><label>تاریخ تولد <span class="req">*</span></label><input type="text" id="bdate" placeholder="مثال: ۱۳۸۵/۰۶/۱۵"></div>
+        <div class="field"><label>جنسیت <span class="req">*</span></label><select id="gender"><option value="">انتخاب کنید</option><option>مرد</option><option>زن</option></select></div>
+        <div class="field"><label>دسته وزنی <span class="req">*</span></label><select id="weight"><option value="">انتخاب کنید</option><option value="60">تا ۶۰ کیلوگرم</option><option value="66">تا ۶۶ کیلوگرم</option><option value="73">تا ۷۳ کیلوگرم</option><option value="81">تا ۸۱ کیلوگرم</option><option value="90">تا ۹۰ کیلوگرم</option><option value="100">تا ۱۰۰ کیلوگرم</option><option value="120">تا ۱۲۰ کیلوگرم</option><option value="+120">بالای ۱۲۰ کیلوگرم</option></select></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">📷 تصویر پرسنلی</div>
+      <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+        <div class="photo-preview" id="photoPreview">👤</div>
+        <div class="photo-info"><h4>آپلود تصویر</h4><p>فرمت JPG یا PNG — حداکثر ۲ مگابایت</p><p>تصویر باید زمینه سفید و سایز پاسپورتی باشد</p></div>
+        <input type="file" id="photoInput" accept="image/*" onchange="previewPhoto(event)">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">🏆 اطلاعات ورزشی</div>
+      <div class="field" style="margin-bottom:18px;">
+        <label>درجه (اختیاری)</label>
+        <input type="text" id="belt" placeholder="مثال: درجه ۳ — یا خالی بگذارید">
+      </div>
+      <div class="form-grid triple">
+        <div class="field"><label>باشگاه <span class="req">*</span></label><input type="text" id="club" placeholder="نام باشگاه"></div>
+        <div class="field"><label>شهرستان <span class="req">*</span></label><select id="city"><option value="">انتخاب کنید</option><option>مرکز استان</option><option>شهرستان ۱</option><option>شهرستان ۲</option><option>شهرستان ۳</option><option>سایر</option></select></div>
+        <div class="field"><label>رده سنی <span class="req">*</span></label><select id="agecat"><option value="">انتخاب کنید</option><option>نونهالان (زیر ۱۱)</option><option>نوجوانان (۱۱-۱۴)</option><option>جوانان (۱۵-۱۷)</option><option>امیدها (۱۸-۲۰)</option><option>بزرگسالان (+۲۱)</option><option>پیشکسوتان (+۳۵)</option></select></div>
+        <div class="field"><label>نام مربی</label><input type="text" id="coach" placeholder="نام و نام‌خانوادگی"></div>
+        <div class="field"><label>سابقه (سال)</label><input type="number" id="exp" placeholder="مثال: 5" min="0" step="1"></div>
+        <div class="field"><label>کد مربی</label><input type="text" id="coachid" placeholder="شماره پروانه"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">📞 اطلاعات تماس</div>
+      <div class="form-grid">
+        <div class="field"><label>شماره موبایل <span class="req">*</span></label><input type="tel" id="phone" placeholder="۰۹XXXXXXXXX" maxlength="11" inputmode="numeric"></div>
+        <div class="field"><label>تلفن اضطراری</label><input type="tel" id="emergency" placeholder="شماره خانوادگی"></div>
+        <div class="field span2"><label>آدرس</label><textarea id="address" placeholder="آدرس محل سکونت (اختیاری)"></textarea></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title">🏥 اطلاعات پزشکی</div>
+      <div class="form-grid full">
+        <div class="field"><label>بیماری یا محدودیت پزشکی خاص</label><textarea id="medical" placeholder="در صورت داشتن بیماری خاص، داروی مصرفی یا آلرژی اینجا بنویسید."></textarea></div>
+        <div class="field"><label>گواهی سلامت پزشکی <span class="req">*</span></label><select id="medcert"><option value="">انتخاب کنید</option><option>دارم و ارائه خواهم داد</option><option>باید تهیه کنم</option></select></div>
+      </div>
+    </div>
+
+    <div class="submit-section">
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">✅ ثبت نهایی اطلاعات</button>
+      <p class="submit-note">با ارسال این فرم، صحت اطلاعات وارد شده را تأیید می‌کنید</p>
+    </div>
+  </div>
+</div>
+
+<!-- Admin View -->
+<div class="view" id="view-admin">
+  <div class="admin-header">
+    <h2>🗂 پنل مدیریت ورزشکاران</h2>
+    <p>مدیریت و تایید ثبت‌نام‌های دریافتی هیات استانی کوراش</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="stat-total">0</div><div class="stat-label">کل ثبت‌نام‌ها</div></div>
+    <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value" id="stat-pending" style="color:#FFA500;">0</div><div class="stat-label">در انتظار تأیید</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="stat-confirmed" style="color:#22C55E;">0</div><div class="stat-label">تأیید شده</div></div>
+    <div class="stat-card"><div class="stat-icon">❌</div><div class="stat-value" id="stat-rejected" style="color:#E8304A;">0</div><div class="stat-label">رد شده</div></div>
+  </div>
+
+  <div class="table-controls">
+    <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="searchInput" placeholder="جستجو نام یا کد ملی..." oninput="filterTable()"></div>
+    <select class="filter-select" id="filterStatus" onchange="filterTable()"><option value="">همه وضعیت‌ها</option><option value="در انتظار">در انتظار</option><option value="تأیید شده">تأیید شده</option><option value="رد شده">رد شده</option></select>
+    <select class="filter-select" id="filterWeight" onchange="filterTable()"><option value="">همه دسته‌ها</option><option value="60">تا ۶۰</option><option value="66">تا ۶۶</option><option value="73">تا ۷۳</option><option value="81">تا ۸۱</option><option value="90">تا ۹۰</option><option value="100">تا ۱۰۰</option><option value="120">تا ۱۲۰</option><option value="+120">بالای ۱۲۰</option></select>
+    <button class="export-btn" onclick="exportCSV()">📥 خروجی Excel</button>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ورزشکار</th><th>کد ملی</th><th>رده سنی</th><th>دسته وزنی</th><th>کمربند</th><th>باشگاه</th><th>شهرستان</th><th>تلفن</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+      <tbody id="athleteTable"></tbody>
+    </table>
+    <div id="emptyState" style="text-align:center;padding:50px;color:var(--gray);display:none;">
+      <div style="font-size:44px;margin-bottom:14px;">📋</div>
+      <p>هنوز ثبت‌نامی انجام نشده است</p>
+    </div>
+    <div id="loadingState" style="text-align:center;padding:50px;color:var(--gray);display:none;">
+      <div style="font-size:44px;margin-bottom:14px;">⏳</div>
+      <p>در حال بارگذاری...</p>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+  import {
+    getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc,
+    query, orderBy, onSnapshot
+  } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+  const ADMIN_PASS = 'korash1403';
+  let athletes = [];
+  let db = null;
+  let unsubscribe = null;
+  let firebaseReady = false;
+
+  // ─── Firebase Config ───────────────────────────────────────────────
+  function loadFirebaseConfig() {
+    const saved = localStorage.getItem('korash_firebase_config');
+    return saved ? JSON.parse(saved) : null;
+  }
+
+  async function initFirebase(config) {
+    try {
+      const app = initializeApp(config, 'korash-app');
+      db = getFirestore(app);
+      firebaseReady = true;
+      document.getElementById('configBanner').classList.add('hidden');
+      updateDbStatus(true);
+      await loadFromFirebase();
+      return true;
+    } catch(e) {
+      console.error('Firebase init error:', e);
+      firebaseReady = false;
+      updateDbStatus(false);
+      return false;
+    }
+  }
+
+  function updateDbStatus(online) {
+    const badge = document.getElementById('dbStatusBadge');
+    if (online) {
+      badge.className = 'db-status online';
+      badge.innerHTML = '<span class="dot"></span> آنلاین Firebase';
+    } else {
+      badge.className = 'db-status offline';
+      badge.innerHTML = '<span class="dot"></span> حالت آفلاین';
+    }
+  }
+
+  async function loadFromFirebase() {
+    if (!db) return;
+    document.getElementById('loadingState').style.display = 'block';
+    document.getElementById('emptyState').style.display = 'none';
+
+    // real-time listener
+    if (unsubscribe) unsubscribe();
+    const q = query(collection(db, 'athletes'), orderBy('timestamp', 'desc'));
+    unsubscribe = onSnapshot(q, (snapshot) => {
+      athletes = snapshot.docs.map(d => ({ ...d.data(), _docId: d.id }));
+      document.getElementById('loadingState').style.display = 'none';
+      renderTable(athletes);
+    }, (err) => {
+      console.error('Firestore error:', err);
+      document.getElementById('loadingState').style.display = 'none';
+      loadFromLocalStorage();
+    });
+  }
+
+  // ─── Local Storage Fallback ─────────────────────────────────────────
+  function loadFromLocalStorage() {
+    const saved = localStorage.getItem('korash_athletes');
+    if (saved) {
+      athletes = JSON.parse(saved);
+    } else {
+      athletes = [
+        {id:1,name:'امیر رضایی',natid:'0012345678',gender:'مرد',weight:'73 kg',weightVal:'73',belt:'آبی',club:'باشگاه آزادی',city:'مرکز استان',agecat:'بزرگسالان (+۲۱)',phone:'09121234567',coach:'محمد احمدی',exp:'6',medical:'',address:'',status:'تأیید شده',code:'KR100001',date:'۱۴۰۳/۰۸/12',bdate:'',emergency:'',coachid:'',medcert:''},
+        {id:2,name:'فاطمه کریمی',natid:'0023456789',gender:'زن',weight:'60 kg',weightVal:'60',belt:'سبز',club:'باشگاه ملی',city:'شهرستان ۱',agecat:'جوانان (۱۵-۱۷)',phone:'09351234567',coach:'زهرا نجفی',exp:'3',medical:'',address:'',status:'در انتظار',code:'KR100002',date:'۱۴۰۳/۰۸/14',bdate:'',emergency:'',coachid:'',medcert:''},
+        {id:3,name:'حسین محمدی',natid:'0034567890',gender:'مرد',weight:'+۱۲۰ kg',weightVal:'+120',belt:'قهوه‌ای',club:'باشگاه پیروزی',city:'شهرستان ۲',agecat:'امیدها (۱۸-۲۰)',phone:'09181234567',coach:'علی حسینی',exp:'8',medical:'',address:'',status:'در انتظار',code:'KR100003',date:'۱۴۰۳/۰۸/15',bdate:'',emergency:'',coachid:'',medcert:''}
+      ];
+    }
+    renderTable(athletes);
+  }
+
+  function saveToLocalStorage() {
+    localStorage.setItem('korash_athletes', JSON.stringify(athletes));
+  }
+
+  // ─── Expose functions to window ────────────────────────────────────
+  window.ADMIN_PASS = ADMIN_PASS;
+
+  window.saveFirebaseConfig = async function() {
+    const config = {
+      apiKey: document.getElementById('cfg-apiKey').value.trim(),
+      authDomain: document.getElementById('cfg-authDomain').value.trim(),
+      projectId: document.getElementById('cfg-projectId').value.trim(),
+      storageBucket: document.getElementById('cfg-storageBucket').value.trim(),
+      messagingSenderId: document.getElementById('cfg-messagingSenderId').value.trim(),
+      appId: document.getElementById('cfg-appId').value.trim(),
+    };
+    if (!config.apiKey || !config.projectId) { alert('لطفاً حداقل API Key و Project ID را وارد کنید'); return; }
+    localStorage.setItem('korash_firebase_config', JSON.stringify(config));
+    const ok = await initFirebase(config);
+    if (ok) { alert('✅ اتصال به Firebase با موفقیت برقرار شد!'); closeConfigModal(); }
+    else { alert('❌ خطا در اتصال — لطفاً اطلاعات را بررسی کنید'); }
+  };
+
+  window.submitForm = async function() {
+    const fname = g('fname'), lname = g('lname'), natid = g('natid'), gender = g('gender'),
+      weight = g('weight'), club = g('club'), city = g('city'), agecat = g('agecat'),
+      phone = g('phone'), bdate = g('bdate'), belt = g('belt'),
+      medcert = g('medcert');
+
+    if (!fname||!lname||!natid||!gender||!weight||!club||!city||!agecat||!phone||!medcert||!bdate) {
+      alert('⚠️ لطفاً همه فیلدهای الزامی را پر کنید.'); return;
+    }
+    if (!/^\d{10}$/.test(natid)) { alert('⚠️ کد ملی باید ۱۰ رقم عددی باشد.'); return; }
+    if (!/^09\d{9}$/.test(phone)) { alert('⚠️ شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = 'در حال ارسال... <span class="spinner"></span>';
+
+    const now = new Date();
+    const persianDate = now.toLocaleDateString('fa-IR');
+    const code = 'KR' + now.getFullYear().toString().slice(-2) + now.getMonth().toString().padStart(2,'0') + now.getDate().toString().padStart(2,'0') + now.getHours().toString().padStart(2,'0') + now.getMinutes().toString().padStart(2,'0') + now.getSeconds().toString().padStart(2,'0');
+    const weightDisplay = weight === '+120' ? '+۱۲۰ kg' : weight + ' kg';
+
+    const athleteData = {
+      id: now.getTime(), name: fname+' '+lname, natid, gender,
+      weight: weightDisplay, weightVal: weight, belt, club, city, agecat, phone, bdate,
+      coach: g('coach'), exp: g('exp'), coachid: g('coachid'),
+      emergency: g('emergency'), address: g('address'), medical: g('medical'), medcert,
+      status: 'در انتظار', code, date: persianDate, timestamp: now.getTime()
+    };
+
+    try {
+      if (firebaseReady && db) {
+        await addDoc(collection(db, 'athletes'), athleteData);
+      } else {
+        athletes.unshift(athleteData);
+        saveToLocalStorage();
+      }
+      document.getElementById('trackingCode').textContent = code;
+      document.getElementById('successOverlay').classList.add('open');
+    } catch(e) {
+      console.error(e);
+      alert('❌ خطا در ثبت اطلاعات. لطفاً دوباره امتحان کنید.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '✅ ثبت نهایی اطلاعات';
+    }
+  };
+
+  window.setStatus = async function(id, status) {
+    try {
+      if (firebaseReady && db) {
+        const docId = athletes.find(x => x.id === id)?._docId;
+        if (docId) await updateDoc(doc(db, 'athletes', docId), { status });
+      } else {
+        const a = athletes.find(x=>x.id===id);
+        if (a) { a.status = status; saveToLocalStorage(); filterTable(); }
+      }
+    } catch(e) { console.error(e); alert('خطا در بروزرسانی وضعیت'); }
+  };
+
+  window.deleteAthlete = async function(id) {
+    if (!confirm('آیا از حذف این ورزشکار مطمئن هستید؟')) return;
+    try {
+      if (firebaseReady && db) {
+        const docId = athletes.find(x => x.id === id)?._docId;
+        if (docId) await deleteDoc(doc(db, 'athletes', docId));
+      } else {
+        athletes = athletes.filter(x=>x.id!==id);
+        saveToLocalStorage();
+        filterTable();
+      }
+    } catch(e) { console.error(e); alert('خطا در حذف'); }
+  };
+
+  window.renderTable = function(data) {
+    const displayData = data || athletes;
+    updateStats();
+    const tbody = document.getElementById('athleteTable');
+    const empty = document.getElementById('emptyState');
+    if (!displayData.length) { tbody.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    const beltColors = {'سفید':'#fff','زرد':'#FFD700','نارنجی':'#FF8C00','سبز':'#22C55E','آبی':'#3B82F6','قهوه‌ای':'#92400E','مشکی-۱دان':'#333','مشکی-۲دان':'#333','مشکی-۳دان':'#333','مشکی-۴دان+':'#333'};
+    tbody.innerHTML = displayData.map(a => {
+      const sc = a.status==='در انتظار'?'status-pending':a.status==='تأیید شده'?'status-confirmed':'status-rejected';
+      const bc = beltColors[a.belt]||'#888';
+      const bs = a.belt.replace('مشکی-','');
+      return `<tr>
+        <td><div class="athlete-name"><div class="avatar">🤼</div><div><div>${escapeHtml(a.name)}</div><div style="font-size:10px;color:var(--gray);font-weight:400;">${a.date} • ${a.gender}</div></div></div></td>
+        <td style="font-family:monospace;font-size:12px;">${a.natid}</td>
+        <td>${a.agecat}</td>
+        <td>${a.weight}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.05);border:1px solid var(--border);"><span style="width:9px;height:9px;border-radius:50%;background:${bc};display:inline-block;border:1px solid rgba(255,255,255,0.2);"></span>${escapeHtml(bs)}</span></td>
+        <td>${escapeHtml(a.club)}</td>
+        <td>${escapeHtml(a.city)}</td>
+        <td style="direction:ltr;text-align:right;font-size:12px;">${a.phone}</td>
+        <td><span class="status-badge ${sc}">${a.status}</span></td>
+        <td><div class="action-btns">
+          <button class="action-btn btn-view" onclick="viewAthlete(${a.id})" title="مشاهده">👁</button>
+          <button class="action-btn btn-confirm" onclick="setStatus(${a.id},'تأیید شده')" title="تأیید">✓</button>
+          <button class="action-btn btn-reject" onclick="setStatus(${a.id},'رد شده')" title="رد">✕</button>
+          <button class="action-btn btn-delete" onclick="deleteAthlete(${a.id})" title="حذف">🗑</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  };
+
+  // ─── Init ───────────────────────────────────────────────────────────
+  const savedConfig = loadFirebaseConfig();
+  if (savedConfig) {
+    initFirebase(savedConfig);
+  } else {
+    loadFromLocalStorage();
+  }
+</script>
+
+<script>
+  // Non-module helper functions
+  function g(id) { return document.getElementById(id)?.value?.trim() || ''; }
+
+  function previewPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 2*1024*1024) { alert('حجم فایل نباید بیشتر از ۲ مگابایت باشد'); e.target.value=''; return; }
+    if (!file.type.match('image.*')) { alert('لطفاً فقط فایل تصویری انتخاب کنید'); e.target.value=''; return; }
+    const r = new FileReader();
+    r.onload = ev => { document.getElementById('photoPreview').innerHTML = `<img src="${ev.target.result}" alt="">`; };
+    r.readAsDataURL(file);
+  }
+
+  function openLoginModal() {
+    document.getElementById('adminPassInput').value='';
+    document.getElementById('loginErr').style.display='none';
+    document.getElementById('loginModal').classList.add('open');
+    setTimeout(()=>document.getElementById('adminPassInput').focus(),150);
+  }
+  function closeLoginModal() { document.getElementById('loginModal').classList.remove('open'); }
+
+  function doLogin() {
+    const val = document.getElementById('adminPassInput').value;
+    if (val === window.ADMIN_PASS || val === 'korash1403') {
+      closeLoginModal(); showView('admin');
+    } else {
+      document.getElementById('loginErr').style.display='block';
+      document.getElementById('adminPassInput').value='';
+      document.getElementById('adminPassInput').focus();
+    }
+  }
+
+  function showView(v) {
+    document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+    document.getElementById('view-'+v).classList.add('active');
+    if (v==='reg') {
+      document.getElementById('btnReg').classList.add('active'); document.getElementById('btnReg').classList.remove('outline');
+      document.getElementById('btnAdmin').classList.remove('active'); document.getElementById('btnAdmin').classList.add('outline');
+    } else {
+      document.getElementById('btnAdmin').classList.add('active'); document.getElementById('btnAdmin').classList.remove('outline');
+      document.getElementById('btnReg').classList.remove('active'); document.getElementById('btnReg').classList.add('outline');
+      if (window.renderTable) renderTable();
+      updateStats();
+    }
+  }
+
+  function updateStats() {
+    const all = window.athletes || [];
+    document.getElementById('stat-total').textContent = all.length;
+    document.getElementById('stat-pending').textContent = all.filter(a=>a.status==='در انتظار').length;
+    document.getElementById('stat-confirmed').textContent = all.filter(a=>a.status==='تأیید شده').length;
+    document.getElementById('stat-rejected').textContent = all.filter(a=>a.status==='رد شده').length;
+  }
+
+  function closeSuccess() {
+    document.getElementById('successOverlay').classList.remove('open');
+    document.querySelectorAll('#view-reg input:not([type=file]),#view-reg select,#view-reg textarea').forEach(el=>el.value='');
+    document.getElementById('photoPreview').innerHTML='👤';
+    const pi=document.getElementById('photoInput'); if(pi) pi.value='';
+  }
+
+  function openConfigModal() { document.getElementById('configModal').classList.add('open'); }
+  function closeConfigModal() { document.getElementById('configModal').classList.remove('open'); }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div'); div.textContent=text; return div.innerHTML;
+  }
+
+  function viewAthlete(id) {
+    const all = window.athletes || [];
+    const a = all.find(x=>x.id===id); if (!a) return;
+    document.getElementById('modalContent').innerHTML = [
+      ['نام کامل',a.name],['کد ملی',a.natid],['تاریخ تولد',a.bdate||'—'],['جنسیت',a.gender],
+      ['دسته وزنی',a.weight],['کمربند',a.belt],['رده سنی',a.agecat],['باشگاه',a.club],
+      ['شهرستان',a.city],['تلفن همراه',a.phone],['تلفن اضطراری',a.emergency||'—'],
+      ['مربی',a.coach||'—'],['سابقه',a.exp?a.exp+' سال':'—'],['کد مربی',a.coachid||'—'],
+      ['گواهی سلامت',a.medcert||'—'],['کد پیگیری',a.code],['تاریخ ثبت',a.date],['وضعیت',a.status],
+      ...(a.medical?[['سابقه پزشکی',a.medical]]:[]),
+      ...(a.address?[['آدرس',a.address]]:[])
+    ].map(([k,v])=>`<div class="detail-row"><span class="key">${escapeHtml(k)}</span><span class="val">${escapeHtml(v)}</span></div>`).join('');
+    document.getElementById('detailModal').classList.add('open');
+  }
+  function closeDetailModal() { document.getElementById('detailModal').classList.remove('open'); }
+
+  function filterTable() {
+    const all = window.athletes || [];
+    const s = document.getElementById('searchInput').value.toLowerCase();
+    const st = document.getElementById('filterStatus').value;
+    const wt = document.getElementById('filterWeight').value;
+    const filtered = all.filter(a=>(!s||a.name.toLowerCase().includes(s)||a.natid.includes(s))&&(!st||a.status===st)&&(!wt||a.weightVal===wt));
+    renderTable(filtered);
+  }
+
+  function exportCSV() {
+    const all = window.athletes || [];
+    if (!all.length) { alert('هیچ داده‌ای وجود ندارد.'); return; }
+    const headers=['نام','کد ملی','تاریخ تولد','جنسیت','دسته وزنی','کمربند','رده سنی','باشگاه','شهرستان','تلفن همراه','تلفن اضطراری','مربی','سابقه','کد مربی','وضعیت','کد پیگیری','تاریخ ثبت','آدرس','شرایط پزشکی'];
+    const rows = all.map(a=>[`"${a.name}"`,`"${a.natid}"`,`"${a.bdate||''}"`,`"${a.gender}"`,`"${a.weight}"`,`"${a.belt}"`,`"${a.agecat}"`,`"${a.club}"`,`"${a.city}"`,`"${a.phone}"`,`"${a.emergency||''}"`,`"${a.coach||''}"`,`"${a.exp||''}"`,`"${a.coachid||''}"`,`"${a.status}"`,`"${a.code}"`,`"${a.date}"`,`"${(a.address||'').replace(/"/g,'""')}"`,`"${(a.medical||'').replace(/"/g,'""')}"`]);
+    const csv=[headers,...rows].map(r=>r.join(',')).join('\n');
+    const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+    const link=document.createElement('a'); const url=URL.createObjectURL(blob);
+    link.href=url; link.download=`korash-athletes-${new Date().toISOString().slice(0,10)}.csv`; link.click(); URL.revokeObjectURL(url);
+  }
+
+  // expose athletes to module scope proxy
+  Object.defineProperty(window,'athletes',{
+    get(){ return window._athletes||[]; },
+    set(v){ window._athletes=v; }
+  });
+</script>
+</body>
+</html>
